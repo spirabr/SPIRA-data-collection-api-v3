@@ -1,0 +1,47 @@
+spring:
+  jackson:
+    time-zone: America/Sao_Paulo
+  application:
+    name: spira
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_URL:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DATABASE:spira-backend}
+    username: ${POSTGRES_USERNAME}
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+      jdbc:
+        time_zone: America/Sao_Paulo
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          lob:
+            non_contextual_creation: true
+    generate-ddl: false
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+api:
+  security:
+    token:
+      secret: ${JWT_SECRET:secret_key}
+      issuer: ${JWT_ISSUER:SpiraBackend}
+    allowedOrigins: ${CORS_ALLOWED_ORIGINS:*}
+
+logging:
+  level:
+    root: ${LOG_LEVEL:DEBUG}
+  file:
+    name: logs/application.log
+
+file:
+  upload:
+    path: ${UPLOAD_PATH:/default/path/to/uploads}
