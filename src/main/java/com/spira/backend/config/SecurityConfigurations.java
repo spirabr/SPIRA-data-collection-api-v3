@@ -37,6 +37,9 @@ public class SecurityConfigurations {
                 // Allow access to the login route
                 .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/user/me").authenticated()
+                
+                .requestMatchers(HttpMethod.POST, "/user").permitAll()
+
                 // Allow access according to the user's role
                 .requestMatchers( "/user/**").hasRole("ADMIN")
                 .requestMatchers( "/role/**").hasRole("ADMIN")
