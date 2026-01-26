@@ -1,0 +1,18 @@
+INSERT INTO comorbidity (name) VALUES 
+('doença coronariana'), 
+('infarto agudo do miocárdio'),
+('dislipidemia'),
+('diabetes insulino dependente'),
+('diabetes não-insulino dependente'),
+('convulsão'),
+('AVC'),
+('doença tireoide'),
+('insuficiência cardíaca'),
+('arritmia'),
+('insuficiência renal'),
+('doença valvar'),
+('neoplasia'),
+('DPOC'),
+('asma brônquica'),
+('síndrome dispéptica'),
+('doença vascular');
