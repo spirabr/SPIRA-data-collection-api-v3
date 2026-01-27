@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class CessationTimeServiceImpl implements CessationTimeService {
@@ -32,6 +33,15 @@ public class CessationTimeServiceImpl implements CessationTimeService {
     public CessationTime getCessationTimeById(Long id) {
         return cessationTimeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("CessationTime not found with id " + id));
+    }
+
+    @Override
+    public List<CessationTime> getCessationTimeValid() {
+        List<CessationTime> todos = cessationTimeRepository.findAll();
+
+        return todos.stream()
+                .filter(item -> !item.getExcluido())
+                .collect(Collectors.toList());
     }
 
     @Override

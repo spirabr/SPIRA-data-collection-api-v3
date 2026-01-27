@@ -50,6 +50,13 @@ public class CessationTimeController {
         }
     }
 
+    @GetMapping("/valid")
+    @Operation(summary = "Get valid cessation times", description = "Get only non-excluded cessation times")
+    public ResponseEntity<ApiResponse<List<CessationTime>>> getValidCessationTimes() {
+        List<CessationTime> validTimes = cessationTimeService.getCessationTimeValid();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Valid cessation times retrieved successfully", validTimes));
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Update Cessation Time", description = "Update an existing cessation time")
     public ResponseEntity<ApiResponse<CessationTime>> updateCessationTime(
