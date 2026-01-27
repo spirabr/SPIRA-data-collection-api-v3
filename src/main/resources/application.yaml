@@ -4,9 +4,9 @@ spring:
   application:
     name: spira
   datasource:
-    url: jdbc:postgresql://${POSTGRES_URL:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DATABASE:spira-backend}
-    username: ${POSTGRES_USERNAME}
-    password: ${POSTGRES_PASSWORD}
+    url: jdbc:postgresql://localhost:5432/spira_local
+    username: postgres
+    password: 1234
 
   jpa:
     hibernate:
