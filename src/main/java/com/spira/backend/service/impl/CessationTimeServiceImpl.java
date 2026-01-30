@@ -37,10 +37,10 @@ public class CessationTimeServiceImpl implements CessationTimeService {
 
     @Override
     public List<CessationTime> getCessationTimeValid() {
-        List<CessationTime> todos = cessationTimeRepository.findAll();
+        List<CessationTime> allCessations = cessationTimeRepository.findAll();
 
-        return todos.stream()
-                .filter(item -> !item.getExcluido())
+        return allCessations.stream()
+                .filter(item -> !item.getDeleted())
                 .collect(Collectors.toList());
     }
 

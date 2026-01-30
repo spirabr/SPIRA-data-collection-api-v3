@@ -14,5 +14,5 @@ public class CessationTime {
 
     private String time;
 
-    private Boolean excluido;
+    private Boolean deleted;
 }
