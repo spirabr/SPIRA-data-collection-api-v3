@@ -1,5 +1,5 @@
 ALTER TABLE cessation_time 
-ADD COLUMN excluido BOOLEAN NOT NULL DEFAULT FALSE;
+ADD COLUMN deleted BOOLEAN NOT NULL DEFAULT FALSE;
 
 INSERT INTO cessation_time (time) VALUES
 ('Últimos 30 dias'),
@@ -8,5 +8,5 @@ INSERT INTO cessation_time (time) VALUES
 ('Mais de 1 ano');
 
 UPDATE cessation_time
-SET excluido = TRUE
+SET deleted = TRUE
 WHERE id IN (1, 2, 3);

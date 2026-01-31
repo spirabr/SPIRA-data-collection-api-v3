@@ -34,7 +34,7 @@ public class CessationTimeController {
     @GetMapping
     @Operation(summary = "Get All Cessation Times", description = "Retrieve all cessation times")
     public ResponseEntity<ApiResponse<List<CessationTime>>> getAllCessationTimes() {
-        List<CessationTime> cessationTimes = cessationTimeService.getAllCessationTimes();
+        List<CessationTime> cessationTimes = cessationTimeService.getCessationTimeValid();
         return ResponseEntity.ok(new ApiResponse<>(true, "Cessation times retrieved successfully", cessationTimes));
     }
 
@@ -48,13 +48,6 @@ public class CessationTimeController {
         } else {
             return ResponseEntity.notFound().build();
         }
-    }
-
-    @GetMapping("/valid")
-    @Operation(summary = "Get valid cessation times", description = "Get only non-excluded cessation times")
-    public ResponseEntity<ApiResponse<List<CessationTime>>> getValidCessationTimes() {
-        List<CessationTime> validTimes = cessationTimeService.getCessationTimeValid();
-        return ResponseEntity.ok(new ApiResponse<>(true, "Valid cessation times retrieved successfully", validTimes));
     }
 
     @PutMapping("/{id}")
