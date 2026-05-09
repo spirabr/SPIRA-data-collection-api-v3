@@ -16,14 +16,14 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/educations")
+@RequestMapping("/education")
 public class EducationController {
 
     @Autowired
     private EducationService educationService;
 
     @GetMapping
-    @Operation(summary = "Get All Educations", description = "Retrieve all educational options")
+    @Operation(summary = "Get All Education Levels", description = "Retrieve all educational options")
     public ResponseEntity<ApiResponse<List<Education>>> getAllEducations(){
         List<Education> educations = educationService.getAllEducations();
         return ResponseEntity.ok(new ApiResponse<>(true, "Education retrieved successfully", educations));
