@@ -24,11 +24,15 @@ public class EducationServiceImplTest {
 
     @Test
     public void testGetAllEducation(){
-        Education mockEducation = new Education();
-        mockEducation.setLevel("Ensino Médio completo");
-        mockEducation.setId(5L);
+        Education mockEducation1 = new Education();
+        mockEducation1.setLevel("Ensino Médio completo");
+        mockEducation1.setId(5L);
 
-        when(educationRepository.findAll()).thenReturn(List.of(mockEducation));
+        Education mockEducation2 = new Education();
+        mockEducation2.setLevel("Não Informado");
+        mockEducation2.setId(1L);
+
+        when(educationRepository.findAll()).thenReturn(List.of(mockEducation1, mockEducation2));
 
         List<Education> lista = educationService.getAllEducations();
 
