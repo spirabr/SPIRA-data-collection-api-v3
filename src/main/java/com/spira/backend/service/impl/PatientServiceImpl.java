@@ -6,6 +6,7 @@ import com.spira.backend.dto.collect.RespiratoryInsufficiencyDTO;
 import com.spira.backend.dto.collect.SmokingDTO;
 import com.spira.backend.model.comorbidity.Comorbidity;
 import com.spira.backend.model.gender.Gender;
+import com.spira.backend.model.education.Education;
 import com.spira.backend.model.patient.PatientCollection;
 import com.spira.backend.model.patient.PatientAudio;
 import com.spira.backend.model.respiratory.RespiratoryInsufficiencyData;
@@ -51,6 +52,9 @@ public class PatientServiceImpl implements PatientService {
     private GenderRepository genderRepository;
 
     @Autowired
+    private EducationRepository educationRepository;
+
+    @Autowired
     private StudyTypeRepository studyTypeRepository;
 
     @Autowired
@@ -74,6 +78,9 @@ public class PatientServiceImpl implements PatientService {
         Gender gender = genderRepository.findById(patientDTO.genderId())
                 .orElseThrow(() -> new RuntimeException("Gender not found"));
 
+        Education education = educationRepository.findById(patientDTO.educationId())
+                .orElseThrow(() -> new RuntimeException("Education not found"));
+
         StudyType studyType = studyTypeRepository.findById(patientDTO.studyTypeId())
                 .orElseThrow(() -> new RuntimeException("StudyType not found"));
 
@@ -86,6 +93,7 @@ public class PatientServiceImpl implements PatientService {
         patient.setOtherComorbidities(patientDTO.otherComorbidities());
         patient.setSmoker(smoker);
         patient.setGender(gender);
+        patient.setEducation(education);
         patient.setStudyType(studyType);
         patient.setCollectorUser(collectorUser);
         patient.setWeight(patientDTO.weight());
@@ -117,7 +125,7 @@ public class PatientServiceImpl implements PatientService {
                 patientDTO.smokingData()
         );
 
-        kafkaService.sendPatientData(patientRequestDTO);
+        //kafkaService.sendPatientData(patientRequestDTO);
 
         return new PatientDTO(
                 savedPatient.getId(),
@@ -126,6 +134,7 @@ public class PatientServiceImpl implements PatientService {
                 savedPatient.getOtherComorbidities(),
                 savedPatient.getSmoker().getId(),
                 savedPatient.getGender().getId(),
+                savedPatient.getEducation().getId(),
                 savedPatient.getWeight(),
                 savedPatient.getHeight(),
                 savedPatient.getBloodPressure(),

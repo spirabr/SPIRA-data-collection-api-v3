@@ -1,6 +1,7 @@
 package com.spira.backend.model.patient;
 
 import com.spira.backend.model.comorbidity.Comorbidity;
+import com.spira.backend.model.education.Education;
 import com.spira.backend.model.gender.Gender;
 import com.spira.backend.model.smoker.Smoker;
 import com.spira.backend.model.study.StudyType;
@@ -39,6 +40,10 @@ public class PatientCollection {
     @ManyToOne
     @JoinColumn(name = "gender_id", nullable = false)
     private Gender gender;
+
+    @ManyToOne
+    @JoinColumn(name="education_id", nullable = false)
+    private Education education;
 
     @Column
     private Double weight;
