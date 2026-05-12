@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class EducationServiceImpl implements EducationService {
@@ -16,6 +17,9 @@ public class EducationServiceImpl implements EducationService {
 
     @Override
     public List<Education> getAllEducations(){
-        return educationRepository.findAll();
+        List<Education> allEducation = educationRepository.findAll();
+        return allEducation.stream()
+                .filter(e -> !e.getLevel().equalsIgnoreCase("Não Informado"))
+                .toList();
     }
 }
