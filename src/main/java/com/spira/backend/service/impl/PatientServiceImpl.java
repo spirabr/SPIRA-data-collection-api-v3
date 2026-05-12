@@ -125,7 +125,7 @@ public class PatientServiceImpl implements PatientService {
                 patientDTO.smokingData()
         );
 
-        //kafkaService.sendPatientData(patientRequestDTO);
+        kafkaService.sendPatientData(patientRequestDTO);
 
         return new PatientDTO(
                 savedPatient.getId(),
