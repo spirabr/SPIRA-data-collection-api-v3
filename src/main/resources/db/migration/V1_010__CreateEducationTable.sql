@@ -1,6 +1,6 @@
 CREATE TABLE education (
     id BIGSERIAL NOT NULL PRIMARY KEY,
-    level varchar(50) NOT NULL
+    level varchar(50) NOT NULL UNIQUE
 );
 
 INSERT INTO education (level) VALUES

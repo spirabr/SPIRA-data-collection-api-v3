@@ -13,7 +13,7 @@ docker build --no-cache --network host -t (nome da imagem)
 ```
 *De preferência:spira-backend:v(com número da versão)*
 
-### 2. Congelar servidor atual:
+### 2. Congelar servidor atual:unless-stopped
 ```
 docker stop (nome do container) 
 docker rename (nome do container) backend-backup
@@ -21,7 +21,7 @@ docker rename (nome do container) backend-backup
 
 ### 3. Subir servidor novo:
 ```
-docker run --network=host -e SERVER_PORT=8089 -d --env-file env/local.env --mount type=bind,source=/var/lib/spira-backend/data/,destination=/var/lib/spira-backend/data/ --name=”(nome do container)” (nome da imagem)
+docker run --network=host -e SERVER_PORT=8089 -d --restart unless-stopped --env-file env/local.env --mount type=bind,source=/var/lib/spira-backend/data/,destination=/var/lib/spira-backend/data/ --name=”(nome do container)” (nome da imagem)
 ```
 
 ### 4. Verificar se o servidor subiu:
