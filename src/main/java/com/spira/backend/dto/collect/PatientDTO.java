@@ -10,6 +10,7 @@ public record PatientDTO(
         String otherComorbidities,
         Long smokerId,
         Long genderId,
+        Long educationId,
         Double weight,
         Double height,
         String bloodPressure,
