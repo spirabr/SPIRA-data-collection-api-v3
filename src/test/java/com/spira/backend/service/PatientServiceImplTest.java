@@ -124,7 +124,81 @@ public class PatientServiceImplTest {
         assertEquals(educationIdEsperado, savedPatientDTO.educationId());
 
         verify(kafkaService, times(1)).sendPatientData(any());
+    }
 
-        
+    @Test
+    public void testCreatePatient_QuandoNaoEnviadoEscolaridade_DeveSalvarComoNaoInformado(){
+        Long educationIdPadrao = 1L;
+
+        Smoker smoker = new Smoker();
+        smoker.setId(1L);
+
+        Gender gender = new Gender();
+        gender.setId(1L);
+
+        StudyType studyType = new StudyType();
+        studyType.setId(1L);
+
+        User user = new User();
+        user.setId(1L);
+
+        Education defaultEducation = new Education();
+        defaultEducation.setId(educationIdPadrao);
+        defaultEducation.setLevel("Não Informado");
+
+        when(smokerRepository.findById(1L)).thenReturn(Optional.of(smoker));
+        when(genderRepository.findById(1L)).thenReturn(Optional.of(gender));
+        when(studyTypeRepository.findById(1L)).thenReturn(Optional.of(studyType));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        when(educationRepository.findById(educationIdPadrao)).thenReturn(Optional.of(defaultEducation));
+
+        PatientCollection savedPatient = new PatientCollection();
+        savedPatient.setId(101L);
+        savedPatient.setIdentifier("PAT-APP-ANTIGO");
+        savedPatient.setCollectionSite("Site B");
+        savedPatient.setSmoker(smoker);
+        savedPatient.setGender(gender);
+        savedPatient.setStudyType(studyType);
+        savedPatient.setCollectorUser(user);
+        savedPatient.setEducation(defaultEducation);
+        savedPatient.setCollectionDate(LocalDateTime.now());
+
+        when(patientCollectionRepository.save(any(PatientCollection.class))).thenReturn(savedPatient);
+
+        PatientDTO inputDto = new PatientDTO(
+                null,
+                "Site B",
+                "PAT-APP-ANTIGO",
+                null,
+                1L,
+                1L,
+                null,
+                70.0,
+                1.75,
+                "120/80",
+                30,
+                80,
+                16,
+                98.0,
+                1L,
+                1L,
+                LocalDateTime.now(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+        );
+
+        PatientDTO resultDTO = patientService.createPatient(inputDto);
+
+        assertNotNull(resultDTO);
+        assertEquals(educationIdPadrao, resultDTO.educationId());
+        verify(educationRepository, times(1)).findById(educationIdPadrao);
+
+
     }
 }
