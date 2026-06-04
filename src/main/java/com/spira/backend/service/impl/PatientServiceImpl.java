@@ -78,7 +78,9 @@ public class PatientServiceImpl implements PatientService {
         Gender gender = genderRepository.findById(patientDTO.genderId())
                 .orElseThrow(() -> new RuntimeException("Gender not found"));
 
-        Education education = educationRepository.findById(patientDTO.educationId())
+        Long educationIdToSearch = patientDTO.educationId() != null ? patientDTO.educationId() : 1L;
+
+        Education education = educationRepository.findById(educationIdToSearch)
                 .orElseThrow(() -> new RuntimeException("Education not found"));
 
         StudyType studyType = studyTypeRepository.findById(patientDTO.studyTypeId())
@@ -125,7 +127,7 @@ public class PatientServiceImpl implements PatientService {
                 patientDTO.smokingData()
         );
 
-        kafkaService.sendPatientData(patientRequestDTO);
+        //kafkaService.sendPatientData(patientRequestDTO);
 
         return new PatientDTO(
                 savedPatient.getId(),
