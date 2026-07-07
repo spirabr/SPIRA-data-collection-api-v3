@@ -43,7 +43,7 @@ public class SecurityConfigurations {
                 .requestMatchers( "/role/**").hasRole("ADMIN")
                 // Require authentication for all other routes
 //                .anyRequest().authenticated()
-                .anyRequest().permitAll()
+                .anyRequest().authenticated()
             )
             // Add the security filter before the UsernamePasswordAuthenticationFilter
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
