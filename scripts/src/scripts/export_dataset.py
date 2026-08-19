@@ -2,9 +2,8 @@ import os
 import sys
 import argparse
 from datetime import datetime
-from argparse import ArgumentParser
-
 import pandas as pd
+from sqids import Sqids
 from sqlalchemy import create_engine, text
 
 #fazer ele pegar o env
@@ -17,6 +16,8 @@ DB_NAME = os.getenv("POSTGRES_DATABASE", "spira_local")
 
 DATABASE_URL = f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 engine = create_engine(DATABASE_URL)
+
+sqids = Sqids(min_length=10)
 
 def teste_funcionamento_uv():
     print("Hellow World!")
@@ -61,6 +62,10 @@ def validar_e_formatar_data(date_str: str, label:str) -> str | None:
     date = datetime.strptime(date_str, "%Y-%m-%d")
     return date.strftime("%Y-%m-%d")
 
+def gerar_hash(patient_id: int) -> str:
+    """Gera códigos hash para cada paciente"""
+    return sqids.encode([patient_id])
+
 def extrair_patient_collection(
         start_date: str = None, end_date: str = None
 ) -> pd.DataFrame:
@@ -97,18 +102,20 @@ def extrair_patient_collection(
         query += "\nAND pc.collection_date <= :end_date"
         params["end_date"] = f"{end_date} 23:59:59"
 
-
     query += "\n ORDER BY pc.id ASC"
 
-    with engine .connect() as conn:
+    with engine.connect() as conn:
         df_patient_collection = pd.read_sql(
             text(query),
             con=conn,
             params=params
         )
 
-    return  df_patient_collection
+    df_patient_collection["patient_id"] = df_patient_collection["patient_id"].apply(gerar_hash)
 
+    df_patient_collection = df_patient_collection.drop(columns=["identifier"])
+
+    return  df_patient_collection
 
 def main():
     args = parse_args()
@@ -128,7 +135,6 @@ def main():
             sys.exit(1)
 
     df = extrair_patient_collection(start_date, end_date)
-    print(df.head())
 
 
 
