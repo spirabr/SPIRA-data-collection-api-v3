@@ -155,7 +155,6 @@ def processar_e_copiar_audios(
         destination_file = patient_folder / filename
 
         relative_path = Path("audios") / patient_hash / filename
-        relative_audios_path.append(str(relative_path))
 
         if raw_path:
             direct_path = Path(raw_path)
@@ -163,9 +162,31 @@ def processar_e_copiar_audios(
 
             if mapped_path.exists():
                 shutil.copy2(mapped_path, destination_file)
+                relative_audios_path.append(str(relative_path))
+            else:
+                relative_audios_path.append(None)
+        else:
+            relative_audios_path.append(None)
 
     return relative_audios_path
 
+def processar_e_salvar_dataframe(
+        df: pd.DataFrame, audio_path_list: list[str], output_dir: str = DEFAULT_OUTPUT
+):
+    if df.empty:
+        return
+
+    df_final = df.rename(columns={"patient_id" : "patient_hash"})
+    df_final["audio_path"] = audio_path_list
+
+    remove_columns = ["audio_id", "raw_file_path"]
+    df_final:pd.DataFrame = df_final.drop(columns=remove_columns, errors="ignore")
+
+    output_path = Path(output_dir)
+    output_path.mkdir(parents=True, exist_ok=True)
+    csv_path = output_path / "patient_collection.csv"
+
+    df_final.to_csv(csv_path, index=False, sep=",", encoding="utf-8")
 
 def main():
     args = parse_args()
@@ -188,9 +209,7 @@ def main():
 
     caminhos_de_audio = processar_e_copiar_audios(df)
 
-    print(df.head())
-
-
+    processar_e_salvar_dataframe(df, caminhos_de_audio)
 
 if __name__ == "__main__":
     main()
