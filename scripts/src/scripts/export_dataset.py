@@ -1,18 +1,28 @@
 import os
+import shutil
 import sys
 import argparse
 from datetime import datetime
+from pathlib import Path
+from dotenv import load_dotenv
 import pandas as pd
 from sqids import Sqids
 from sqlalchemy import create_engine, text
 
-#fazer ele pegar o env
+local_env = Path("../env/local.env")
+if local_env.exists():
+    load_dotenv(dotenv_path=local_env)
+else:
+    load_dotenv()
 
 DB_USER = os.getenv("POSTGRES_USERNAME", "postgres")
-DB_PASS = os.getenv("POSTGRES_PASSWORD", "password123")
+DB_PASS = os.getenv("POSTGRES_PASSWORD", "password")
 DB_HOST = os.getenv("POSTGRES_URL", "localhost")
 DB_PORT = os.getenv("POSTGRES_PORT", "5432")
 DB_NAME = os.getenv("POSTGRES_DATABASE", "spira_local")
+
+UPLOAD_PATH = os.getenv("UPLOAD_PATH", "dados_locais")
+DEFAULT_OUTPUT = "output"
 
 DATABASE_URL = f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 engine = create_engine(DATABASE_URL)
@@ -74,7 +84,9 @@ def extrair_patient_collection(
     query = """
         SELECT
             pc.id AS patient_id,
-            pc.identifier,
+            pa.id AS audio_id,
+            pa.audio_type,
+            pa.file_path AS raw_file_path,
             pc.collection_site,
             pc.collection_date,
             pc.age,
@@ -85,6 +97,7 @@ def extrair_patient_collection(
             pc.saturation,
             pc.other_comorbidities
         FROM patient_collection pc
+        INNER JOIN patient_audio pa ON pc.id = pa.patient_collection_id
         LEFT JOIN gender g ON pc.gender_id = g.id
         LEFT JOIN education e ON pc.education_id = e.id
         LEFT JOIN smoker s ON pc.smoker_id = s.id
@@ -111,11 +124,48 @@ def extrair_patient_collection(
             params=params
         )
 
-    df_patient_collection["patient_id"] = df_patient_collection["patient_id"].apply(gerar_hash)
-
-    df_patient_collection = df_patient_collection.drop(columns=["identifier"])
+    if not df_patient_collection.empty:
+        df_patient_collection["patient_id"] = df_patient_collection["patient_id"].apply(gerar_hash)
 
     return  df_patient_collection
+
+def processar_e_copiar_audios(
+        df: pd.DataFrame, output_dir: str = DEFAULT_OUTPUT, audio_input_dir: str = UPLOAD_PATH
+) -> list[str] | None:
+    """Salva os áudios em disco e retorna a lista de caminhos relativos"""
+    if df.empty:
+        return None
+
+    output_path = Path(output_dir)
+    audios_path = output_path / "audios"
+    audios_path.mkdir(parents=True, exist_ok=True)
+
+    base_audio_input = Path(audio_input_dir)
+    relative_audios_path = []
+
+    for _, row in df.iterrows():
+        patient_hash = row["patient_id"]
+        audio_type = row["audio_type"]
+        raw_path  = row["raw_file_path"]
+
+        patient_folder = audios_path / patient_hash
+        patient_folder.mkdir(parents=True, exist_ok=True)
+
+        filename = f"{patient_hash}_{audio_type}.wav"
+        destination_file = patient_folder / filename
+
+        relative_path = Path("audios") / patient_hash / filename
+        relative_audios_path.append(str(relative_path))
+
+        if raw_path:
+            caminho_direto = Path(raw_path)
+            caminho_mapeado = base_audio_input / caminho_direto.name
+
+            if caminho_mapeado.exists():
+                shutil.copy2(caminho_mapeado, destination_file)
+
+    return relative_audios_path
+
 
 def main():
     args = parse_args()
@@ -135,6 +185,10 @@ def main():
             sys.exit(1)
 
     df = extrair_patient_collection(start_date, end_date)
+
+    caminhos_de_audio = processar_e_copiar_audios(df)
+
+    print(df.head())
 
 
 
