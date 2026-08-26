@@ -158,11 +158,11 @@ def processar_e_copiar_audios(
         relative_audios_path.append(str(relative_path))
 
         if raw_path:
-            caminho_direto = Path(raw_path)
-            caminho_mapeado = base_audio_input / caminho_direto.name
+            direct_path = Path(raw_path)
+            mapped_path = base_audio_input / direct_path.name
 
-            if caminho_mapeado.exists():
-                shutil.copy2(caminho_mapeado, destination_file)
+            if mapped_path.exists():
+                shutil.copy2(mapped_path, destination_file)
 
     return relative_audios_path
 
