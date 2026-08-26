@@ -29,22 +29,6 @@ engine = create_engine(DATABASE_URL)
 
 sqids = Sqids(min_length=10)
 
-def teste_funcionamento_uv():
-    print("Hellow World!")
-
-def teste_funcionamento_url():
-    print(DATABASE_URL)
-
-def teste_conexao_com_banco():
-    try:
-        with engine.connect() as conn:
-            result = conn.execute(text("SELECT * FROM;")).scalar()
-            print("Conectado com sucesso ao PostgreSQL!")
-            print(f"Versão do Banco: {result.split()[0]} {result.split()[1]}\n")
-    except Exception as e:
-        print(f"Falha ao conectar no banco: {e}")
-
-
 def parse_args():
     """Configura e processa os argumentos de linha de comando para filtragem"""
     parser = argparse.ArgumentParser(
@@ -173,6 +157,7 @@ def processar_e_copiar_audios(
 def processar_e_salvar_dataframe(
         df: pd.DataFrame, audio_path_list: list[str], output_dir: str = DEFAULT_OUTPUT
 ):
+    """Higieniza e exporta o Dataframe para um CSV"""
     if df.empty:
         return
 
@@ -187,6 +172,8 @@ def processar_e_salvar_dataframe(
     csv_path = output_path / "patient_collection.csv"
 
     df_final.to_csv(csv_path, index=False, sep=",", encoding="utf-8")
+
+    print(f"Data successfully exported to {csv_path.resolve()}")
 
 def main():
     args = parse_args()
@@ -206,6 +193,10 @@ def main():
             sys.exit(1)
 
     df = extrair_patient_collection(start_date, end_date)
+
+    if df.empty:
+        print("No results for the applied filters ")
+        return
 
     caminhos_de_audio = processar_e_copiar_audios(df)
 
