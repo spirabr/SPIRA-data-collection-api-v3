@@ -127,6 +127,8 @@ def processar_e_copiar_audios(
     base_audio_input = Path(audio_input_dir)
     relative_audios_path = []
 
+    df["audio_type"] = df["audio_type"].fillna("desconhecido").replace("", "desconhecido")
+
     for _, row in df.iterrows():
         patient_hash = row["patient_id"]
         audio_type = row["audio_type"]
