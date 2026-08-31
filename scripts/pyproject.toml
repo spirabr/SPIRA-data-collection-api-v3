@@ -1,0 +1,23 @@
+[project]
+name = "scripts"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "HigorMauricio", email = "higormauriciosilva@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "pandas>=3.0.5",
+    "pandas-stubs~=3.0.5",
+    "psycopg2-binary>=2.9.12",
+    "python-dotenv>=1.2.3",
+    "sqids>=0.5.2",
+    "sqlalchemy>=2.0.52",
+]
+
+[project.scripts]
+scripts = "scripts:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
