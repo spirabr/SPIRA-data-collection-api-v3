@@ -1,0 +1,11 @@
+services:
+  spira-export-dataset:
+    build: .
+    image: spira-export-dataset
+    container_name: spira-export-dataset
+    network_mode: "host"
+    env_file:
+      - ../env/local.env
+    volumes:
+      - ${OUTPUT_PATH:-./output}:/app/output
+      - ${UPLOAD_PATH:-/var/lib/spira-backend/data}:${UPLOAD_PATH:-/var/lib/spira-backend/data}
