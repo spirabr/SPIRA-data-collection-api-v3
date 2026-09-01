@@ -42,6 +42,7 @@ OUTPUT_PATH=./output (pasta de saída do script)
 ### Via Docker:
 
 #### 1. Docker Puro
+
 Criar imagem:
 ```imagem
 docker build -t (nome da imagem: Ex. spira-export-dataset) .
@@ -54,6 +55,12 @@ docker run --rm \
   -v $(pwd)/output:/app/output \
   -v (caminho da pasta de entrada com áudios) \
   (nome da imagem: Ex. spira-export-dataset) -s 2026-01-01 -e 2026-08-31
+```
+
+#### 2. Docker Compose
+Executar:
+```executar
+docker compose run --rm spira-export-dataset -s 2026-01-01 -e 2026-08-31
 ```
 
 ### Via UV (Execução Local sem Docker)
