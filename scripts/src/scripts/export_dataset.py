@@ -22,7 +22,6 @@ DB_PORT = os.getenv("POSTGRES_PORT", "5432")
 DB_NAME = os.getenv("POSTGRES_DATABASE", "spira_local")
 
 UPLOAD_PATH = os.getenv("UPLOAD_PATH", "dados_locais")
-DEFAULT_OUTPUT = "output"
 
 DATABASE_URL = f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 engine = create_engine(DATABASE_URL)
@@ -30,7 +29,7 @@ engine = create_engine(DATABASE_URL)
 sqids = Sqids(min_length=10)
 
 def parse_args():
-    """Configura e processa os argumentos de linha de comando para filtragem"""
+    """Configura e processa os argumentos de linha de comando para filtragem e saida"""
     parser = argparse.ArgumentParser(
         description="Script de exportação dos dados do SPIRA-BM com filtros temporais"
     )
@@ -48,6 +47,20 @@ def parse_args():
         default=None,
         help="Data final no formato AAAA-MM-DD (Ex. 2007-01-10)"
     )
+    parser.add_argument(
+        "-o",
+        "--output-path",
+        type=str,
+        required=True,
+        help="Caminho do diretorio de saida"
+    )
+    parser.add_argument(
+        "-f",
+        "--force",
+        action="store_true",
+        default=False,
+        help="Força a escrita no diretório de saida"
+    )
 
     return parser.parse_args()
 
@@ -55,6 +68,21 @@ def validar_e_formatar_data(date_str: str, label:str) -> str | None:
     """Valida a data e garante a saída no formato AAAA-MM-DD (ISO)"""
     date = datetime.strptime(date_str, "%Y-%m-%d")
     return date.strftime("%Y-%m-%d")
+
+def prepara_diretorio_de_saida(output_dir: str, force: bool = False):
+    """Valida a pasta de saida protegendo contra gravaçoes acidentais em diretórios nao vazios"""
+    output_path = Path(output_dir)
+
+    if output_path.exists() and any(output_path.iterdir()):
+        if not force:
+            print(
+                f"Error: The output directory '{output_dir}' is not empty\n"
+                f"Use the -f (or --force) flag to authorize writing to this folder."
+            )
+            sys.exit(1)
+
+    output_path.mkdir(parents=True, exist_ok=True)
+
 
 def gerar_hash(patient_id: int) -> str:
     """Gera códigos hash para cada paciente"""
@@ -114,7 +142,7 @@ def extrair_patient_collection(
     return  df_patient_collection
 
 def processar_e_copiar_audios(
-        df: pd.DataFrame, output_dir: str = DEFAULT_OUTPUT, audio_input_dir: str = UPLOAD_PATH
+        df: pd.DataFrame, output_dir: str, audio_input_dir: str = UPLOAD_PATH
 ) -> list[str] | None:
     """Salva os áudios em disco e retorna a lista de caminhos relativos"""
     if df.empty:
@@ -157,7 +185,7 @@ def processar_e_copiar_audios(
     return relative_audios_path
 
 def processar_e_salvar_dataframe(
-        df: pd.DataFrame, audio_path_list: list[str], output_dir: str = DEFAULT_OUTPUT
+        df: pd.DataFrame, audio_path_list: list[str], output_dir: str
 ):
     """Higieniza e exporta o Dataframe para um CSV"""
     if df.empty:
@@ -170,7 +198,6 @@ def processar_e_salvar_dataframe(
     df_final:pd.DataFrame = df_final.drop(columns=remove_columns, errors="ignore")
 
     output_path = Path(output_dir)
-    output_path.mkdir(parents=True, exist_ok=True)
     csv_path = output_path / "patient_collection.csv"
 
     df_final.to_csv(csv_path, index=False, sep=",", encoding="utf-8")
@@ -194,15 +221,17 @@ def main():
             print(f"invalid format for end-date: {args.end_date}")
             sys.exit(1)
 
+    prepara_diretorio_de_saida(args.output_path, args.force)
+
     df = extrair_patient_collection(start_date, end_date)
 
     if df.empty:
         print("No results for the applied filters ")
         return
 
-    caminhos_de_audio = processar_e_copiar_audios(df)
+    caminhos_de_audio = processar_e_copiar_audios(df, output_dir=args.output_path)
 
-    processar_e_salvar_dataframe(df, caminhos_de_audio)
+    processar_e_salvar_dataframe(df, caminhos_de_audio, output_dir=args.output_path)
 
 if __name__ == "__main__":
     main()

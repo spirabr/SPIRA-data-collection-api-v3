@@ -12,6 +12,8 @@ O script aceita argumentos de linha de comando para determinar o intervalo tempo
 | :--- | :--- | :--- | :--- |
 | `--start-date` | `-s` | `YYYY-MM-DD` | Data inicial do filtro de coletas (inclusiva) |
 | `--end-date` | `-e` | `YYYY-MM-DD` | Data final do filtro de coletas (inclusiva) |
+| `--output-path` | `-o` | `file path` | Caminho para a saída do script | 
+| `--force` | `-f` | | Forçar salvamento em pasta de saída não vazia | 
 ---
 
 ## Pré-requisitos
@@ -54,13 +56,18 @@ docker run --rm \
   --env-file (caminho da env) \
   -v $(pwd)/output:/app/output \
   -v (caminho da pasta de entrada com áudios) \
-  (nome da imagem: Ex. spira-export-dataset) -s 2026-01-01 -e 2026-08-31
+  (nome da imagem: Ex. spira-export-dataset) -s 2026-01-01 -e 2026-08-31 -o output
 ```
 
 #### 2. Docker Compose
 Executar:
 ```executar
-docker compose run --rm spira-export-dataset -s 2026-01-01 -e 2026-08-31
+docker compose run --rm spira-export-dataset -s 2026-01-01 -e 2026-08-31 -o output
+```
+
+**OBS:** No arquivo docker-compose.yaml é necessário atualizar o OUTPUT_PATH e UPLOAD_PATH manualmente ou passe o .env atualizado na linha de comando
+```executar
+docker compose --env-file ../env/local.env run --rm spira-export-dataset -s 2026-01-01 -e 2026-08-31 -o output
 ```
 
 ### Via UV (Execução Local sem Docker)
@@ -73,7 +80,7 @@ uv sync
 ```
 Executar o script:
 ```executar
-uv run python src/scripts/export_dataset.py -s 2026-01-01 -e 2026-08-31
+uv run python src/scripts/export_dataset.py -s 2026-01-01 -e 2026-08-31 -o output
 ```
 
 ## Estrutura de Saída
