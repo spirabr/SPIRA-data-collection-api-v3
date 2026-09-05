@@ -35,5 +35,7 @@ build/
 env/
 logs/
 
-output/*
+output/
 !output/.gitkeep
+
+.DS_Store
