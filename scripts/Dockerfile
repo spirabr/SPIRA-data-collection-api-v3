@@ -1,14 +1,13 @@
-FROM python:3.12-slim
+ARG PYTHON_VERSION=3.14.7
+ARG DEBIAN_DISTRO=slim-trixie
+ARG UV_VERSION=0.12.5
 
-#baixar utilitario e biblioteca C do PostgreSQL,  necessario para o psycopg2
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libpq-dev \
-    python3-dev \
-    && rm -rf /var/lib/apt/lists/*
+FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv_provider
+FROM python:${PYTHON_VERSION}-${DEBIAN_DISTRO}
+
 
 # instalar o uv usando a imagem oficial do astral
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=uv_provider /uv /uvx /bin/
 
 WORKDIR /app
 
