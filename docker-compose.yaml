@@ -14,4 +14,4 @@ services:
       - LC_ALL=C.UTF-8
       - JAVA_OPTS=-Dfile.encoding=UTF-8
     volumes:
-      - /var/lib/spira-backend/data/:/var/lib/spira-backend/data/
+      - ${UPLOAD_PATH:-/var/lib/spira-backend/data/}:${UPLOAD_PATH:-/var/lib/spira-backend/data/}
